@@ -80,8 +80,25 @@ cd android
 
 ---
 
-## 免責聲明 / Disclaimer
+## 免責聲明與版權說明 / Disclaimer / 免責事項
 
-本專案為非官方粉絲開發之開源工具，僅供個人音樂收藏與播放體驗優化使用。所有音樂、歌詞、封面美術與角色相關版權均歸 **鷹角網路（Hypergryph）／塞壬唱片（Monster Siren Records）／Yostar** 所有。
+### 繁體中文
+1. **非官方與非商業性質**：本專案（MSRP — Monster Siren Record PLUS）為玩家個人開發之免費開源粉絲工具，與 **鷹角網路（Hypergryph）**、**塞壬唱片（Monster Siren Records）**、**Yostar** 或 **NexTone Inc.** 無任何官方關聯、合作或授權關係，亦不接受任何形式之商業營利。
+2. **不託管任何版權媒體**：本倉庫及發行安裝檔**不包含、不託管、亦不分發任何受版權保護之音檔、歌詞檔案或串流媒體內容**；所有音訊與中繼資料皆由使用者端程式依使用者操作直接向公開網路來源請求。
+3. **版權歸屬**：所有《明日方舟》相關音樂、歌詞、專輯封面、遊戲美術與角色相關素材（包含應用程式圖示素材）之著作權與智慧財產權均完全歸屬原權利人（Hypergryph、Monster Siren Records、Yostar、NexTone Inc. 及相關創作者）所有。
+4. **使用者責任**：本工具僅供個人學習、技術研究與個人收藏播放便利之用，**嚴禁將本工具或透過本工具取得之檔案用於任何商業用途、付費分發或二次轉載**。使用者應自行遵守所在地區之著作權法規及第三方平台服務條款，開發者不對任何不當使用承擔責任。
+5. **權利人通知與配合移除（Takedown Notice）**：若原版權方或相關權利人認為本專案之任何內容、圖示素材或功能有侵權或不妥之處，敬請透過本倉庫 [Issues](https://github.com/potatochips93/Monster-Siren-Record-PLUS/issues) 或聯絡維護者告知，我們將第一時間誠摯配合修改或移除相關內容。
 
-This is an unofficial, fan-made open-source project. All music, lyrics, artwork, and related assets belong to **Hypergryph**, **Monster Siren Records**, and **Yostar**.
+### English
+1. **Unofficial & Non-Commercial**: This project (MSRP — Monster Siren Record PLUS) is a free, open-source, fan-made tool and is **not** affiliated with, endorsed by, or officially connected to **Hypergryph**, **Monster Siren Records**, **Yostar**, or **NexTone Inc.** in any way. No commercial monetization is involved.
+2. **No Hosted Media**: This repository and its release binaries **do not host, bundle, or redistribute any copyrighted audio files, lyrics, or media streams**. All media and metadata are fetched directly on the client side from publicly accessible sources at the user's own initiative.
+3. **Intellectual Property**: All *Arknights*-related music, lyrics, album artwork, game visuals, and character assets (including app icon artwork) remain the sole property of their respective copyright holders (Hypergryph, Monster Siren Records, Yostar, NexTone Inc., and the original artists).
+4. **User Responsibility**: This software is provided strictly for personal study, technical research, and personal playback convenience. **Any commercial use, paid distribution, or redistribution of downloaded audio is strictly prohibited.** Users are solely responsible for complying with applicable local copyright laws and third-party Terms of Service; the author assumes no liability for misuse.
+5. **Rights Holder Takedown Notice**: If you are a copyright holder or authorized representative and believe any content, artwork, or functionality in this repository infringes upon your rights, please open an issue in [Issues](https://github.com/potatochips93/Monster-Siren-Record-PLUS/issues) or contact the maintainer—we will respond promptly and remove or modify the material in good faith.
+
+### 日本語
+1. **非公式・非商用プロジェクト**：本プロジェクト（MSRP — Monster Siren Record PLUS）は個人ファンによって開発された無料のオープンソースツールであり、**Hypergryph（鷹角網絡）**、**Monster Siren Records（塞壬唱片）**、**Yostar**、**NexTone Inc.** とは一切の公式な関係・提携・許諾を有しておらず、商業的な収益化も行いません。
+2. **著作権保護コンテンツの非ホスティング**：本リポジトリおよび配布バイナリには、**著作権で保護された音源ファイル・歌詞データ・メディアコンテンツは一切含まれておらず、ホスティングや再配布も行いません**。すべての音源およびメタデータは、ユーザー自身の操作によりクライアント側から公開ソースへ直接アクセスして取得されます。
+3. **権利の帰属**：『アークナイツ』に関連するすべての楽曲、歌詞、ジャケットアートワーク、ゲーム内素材およびキャラクター関連素材（アプリアイコン素材を含む）の著作権・知的財産権は、すべて各権利者（Hypergryph、Monster Siren Records、Yostar、NexTone Inc. および各制作者）に帰属します。
+4. **利用者の責任**：本ツールは個人的な学習・技術研究および個人利用の範囲内での再生利便性向上のみを目的としています。**商用利用、有償配布、または取得した音源の二次配布・転載は固く禁じます。** 利用者は各自の責任において各国の著作権法および外部サービスの利用規約を遵守するものとし、開発者は不適切な利用に関して一切の責任を負いません。
+5. **権利者様からの削除要請への対応**：著作権者様または正規代理人様におかれまして、本プロジェクト内の素材・アイコン・機能に権利侵害や不適切な点があるとお認めになった場合は、本リポジトリの [Issues](https://github.com/potatochips93/Monster-Siren-Record-PLUS/issues) またはメンテナーまでご連絡ください。確認次第、速やかに該当箇所の修正または削除に対応いたします。
