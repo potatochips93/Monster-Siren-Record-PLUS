@@ -1,66 +1,81 @@
 # MSRP — Monster Siren Record PLUS
 
-一款專為《明日方舟》玩家打造的 **塞壬唱片（Monster Siren Records）＋ 日服特供曲** 桌面無損音樂播放器與高速下載工具。
+一款專為《明日方舟》玩家打造的 **塞壬唱片（Monster Siren Records）＋ 日服特供曲** 跨平台音樂播放器與下載工具，提供 **Windows 桌面無損版（Electron + React）** 與 **Android 原生手機版（Kotlin + Jetpack Compose）**。
 
-A dedicated desktop lossless music player & downloader for **Arknights / Monster Siren Records** and **Yostar JP-exclusive releases**.
+A cross-platform music player & downloader for **Arknights / Monster Siren Records** and **Yostar JP-exclusive releases**, available for **Windows Desktop** and **Android**.
 
 ---
 
 ## 下載安裝 / Download
 
-前往右側 [**Releases**](https://github.com/potatochips93/Monster-Siren-Record-PLUS/releases/latest) 下載最新版 Windows 程式（皆已內建 `ffmpeg` 與 `yt-dlp`，開箱即用）：
+前往右側 [**Releases**](https://github.com/potatochips93/Monster-Siren-Record-PLUS/releases/latest) 下載最新版程式：
 
-- **`MSRP-Setup-1.1.0.exe`**：標準安裝版（支援繁中／簡中／英／日／韓安裝精靈、自選安裝路徑、自動建立桌面與開始功能表捷徑）
-- **`MSRP-1.1.0-Portable.7z`**：免安裝綠色版（解壓縮後直接執行 `MSRP\MSRP.exe`）
+| 平台 / Platform | 檔案 / File | 說明 / Description | 大小 / Size |
+| --- | --- | --- | --- |
+| **Windows 安裝版** | `MSRP-Setup-1.1.0.exe` | 標準安裝精靈（五語系介面、自選路徑、自動建捷徑，內建 `ffmpeg` & `yt-dlp`） | ~117 MB |
+| **Windows 免安裝版** | `MSRP-1.1.0-Portable.7z` | 綠色免安裝壓縮檔（解壓後直接執行 `MSRP\MSRP.exe`） | ~106 MB |
+| **Android 手機版** | `MSRP-Android-1.1.0.apk` | Android 10+（API 29+）原生 App，R8 精簡打包 | ~6.0 MB |
 
-> 若初次開啟出現 Windows SmartScreen 藍色提示（因開源專案未購買商業程式碼簽章），點擊「其他資訊 → 仍要執行」即可。
+> Windows 初次啟動若出現 SmartScreen 藍色提示（開源專案未購買商業程式碼簽章），點選「其他資訊 → 仍要執行」即可；Android 安裝時允許「安裝未知應用程式」即可。
 
 ---
 
-## 核心特色 / Key Features
+## Windows 桌面版特色 / Desktop Features
 
 ### 1. 極速無損下載與本機曲庫管理
 - **多段並行加速下載**：採分段 Range 串流下載與自動重試，可自訂同時下載數（1–6 任務）。
 - **最高音質無損封裝**：自動將官方母帶轉封裝為 **24-bit FLAC**，單次寫入高畫質專輯封面、完整中繼資料（標題／藝人／專輯／曲序）並同步保存 `.lrc` 動態歌詞。
-- **智慧掃描相容舊曲庫**：指定既有下載資料夾立即生效免重啟，相容舊版下載器與含中括號、括號之特殊檔名。
-- **伴奏版彈性管理**：支援下載時詢問是否跳過 Instrumental、一鍵隱藏伴奏曲目、以及設定頁一鍵批次刪除本機伴奏釋放空間。
+- **智慧掃描與伴奏管理**：更改下載資料夾即時生效免重啟；支援下載詢問是否跳過 Instrumental、一鍵隱藏伴奏、以及設定頁一鍵批次刪除本機伴奏。
 
-### 2. 收錄日服特供曲（JP Exclusive）＋ 智慧六大分類
+### 2. 六大官方分類 ＋ 日服特供曲（JP Exclusive）
 - **六大官方術語分類**：`ALL`、`幹員EP`、`曲譜`、`危機合約`（含舊危機合約 #0–#12 與新危機合約命名整理）、`創意模式`、`SP`。
-- **日服特供曲整合**：內建收錄 Yostar 日本服 3–6 週年紀念專輯與阿米婭特別曲《今日をしるして》（標示 `JP` 徽章），支援自動抓取最高音質並裁切 1:1 封面嵌入 FLAC，同時支援背景探勘未來新週年日服曲目。
-- **右鍵自訂與黑名單**：右鍵專輯可手動調整分類、加入自訂歌單，或將不想看到的專輯／特定曲目列入黑名單（可隨時於設定還原）。
+- **日服特供曲整合**：內建收錄 Yostar 日本服 3–6 週年紀念專輯與阿米婭特別曲《今日をしるして》（標示 `JP` 徽章），支援最高音質下載、1:1 封面自動裁切嵌入 FLAC 與未來週年自動探勘。
+- **右鍵自訂與黑名單**：右鍵專輯可調整分類、加入自訂歌單，或將專輯／特定曲目加入黑名單隱藏（可隨時於設定還原）。
 
-### 3. 羅德島暗黑毛玻璃播放器 ＋ 桌面懸浮三行歌詞
-- **自適應專輯牆**：類 Steam 收藏庫網格，支援滑桿即時縮放封面尺寸、視窗縮放 FLIP 流暢補間動畫、左鍵慣性拖動捲動與滑鼠側鍵前進／返回。
-- **羅德島風格桌面懸浮歌詞**：獨立透明置頂視窗（冷啟動不打擾，開始播放時自動浮現），採明日方舟幹員 SD 預覽框斜線底紋與「`┌`」「`┘`」戰術括號造型；支援上中下三行捲動動畫、智慧防截斷字寬縮放、自訂透明度／字體大小、滑鼠點擊穿透鎖定，以及記憶視窗位置與尺寸。
-- **播放體驗細節**：內建本地無損 HTTP Range 串流伺服器、淡入淡出暫停續播、後台自動接歌不靜音、跨專輯上下首歷史回溯、播畢自動隨機切換其他專輯（可獨立勾選分類池）、音量滾輪微調與自訂歌單。
-
-### 4. 五服多語系介面 ＋ 尾端靜音無損修剪工具
-- **五語系即時切換**：支援 **繁體中文 / 简体中文 / English / 日本語 / 한국어**（首次啟動自動偵測系統語系，曲名與歌詞維持官方原文），分類名稱對齊各伺服器遊戲內官方翻譯。
-- **自訂介面與分類色彩**：內建暗黑毛玻璃 HSV 調色盤，可自由客製主介面強調色與五大分類標籤色。
-- **尾端靜音清理工具（無損）**：針對早期 EP 因 MV 結尾 Logo 殘留的純靜音片段，提供兩段式「快速掃描 → 預覽勾選 → 保留 0.5 秒自然餘韻無損修剪」，完整保留無損音質、內嵌封面與標籤。
+### 3. 羅德島暗黑毛玻璃介面 ＋ 桌面懸浮三行歌詞
+- **自適應專輯牆**：類 Steam 收藏庫網格，滑桿即時調整封面大小、視窗縮放 FLIP 流暢動畫、左鍵慣性拖曳與滑鼠側鍵前進／返回。
+- **羅德島風格桌面懸浮歌詞**：獨立透明置頂視窗（冷啟動不打擾、播放時自動浮現、不搶輸入法焦點），採方舟幹員 SD 預覽框斜線底紋與「`┌`」「`┘`」戰術括號；支援三行捲動動畫、智慧防截斷字寬縮放、自訂透明度／字體大小、滑鼠穿透鎖定與尺寸位置記憶。
+- **播放與維護細節**：本地無損 HTTP Range 串流、淡入淡出暫停續播、背景自動切歌不靜音、跨專輯上下首歷史回溯、播畢或尾曲下一首隨機換輯、五語系切換（繁中／簡中／英／日／韓）、自訂主題與分類色盤、以及 **尾端靜音無損修剪工具**（安全清除早期 EP 尾端 MV Logo 空白）。
 
 ---
 
-## 從原始碼建置 / Build from Source
+## Android 原生手機版特色 / Android Features (`android/`)
 
-需求環境：**Node.js 18+**（Windows x64）
+以 **Kotlin + Jetpack Compose + Media3 ExoPlayer (HLS)** 原生打造，完整延續桌面版視覺與分類邏輯，針對手機觸控手感深度優化：
 
+- **流暢手勢互動**：
+  - 全螢幕播放器大封面與底部迷你播放列皆支援 **YouTube Music 手感左右滑動切歌**。
+  - 全螢幕播放器與專輯詳情頁頂部皆支援 **跟手下拉收合**，無重複退場動畫。
+  - 冷啟動首頁專輯牆具備 **每列三張錯開上滑補齊進場動畫**。
+- **線上串流 ＋ 離線無損下載**：支援塞壬唱片官方音源與日服特供曲（匿名 Visitor ID + 純音訊 HLS 串流與離線下載合併）、背景播放通知列控制、上滑展開同步滾動歌詞頁。
+- **與桌面版一致的完整生態**：同步支援六大官方分類與日服特供曲、跨專輯上下首歷史堆疊、單曲／尾曲下一首隨機換輯、左上角一鍵隨機開播、自訂歌單、黑名單管理、五語系介面與主題／分類調色盤。
+
+---
+
+## 專案結構與從原始碼建置 / Build from Source
+
+```text
+.
+├── electron/     # Windows Electron 主行程、下載器、分類器、懸浮歌詞與靜音修剪模組
+├── src/          # Windows React + Vite 前端介面與五語系字典
+├── scripts/      # Windows 封裝後自動寫入圖示與 PE 屬性腳本
+└── android/      # Android 原生 Kotlin + Jetpack Compose + Media3 專案
+```
+
+### Windows 桌面版（Node.js 18+）
 ```powershell
-# 1. 安裝相依套件
 npm install
+# 請自行下載 ffmpeg.exe (gyan.dev essentials) 與 yt-dlp.exe 放入 resources/bin/
+npm run dev          # 開發模式啟動
+npm run build        # 打包免安裝版 (release/win-unpacked)
+npm run build:setup  # 打包安裝程式 (release/MSRP-Setup-*.exe)
+```
 
-# 2. 放入外部工具（本倉庫不包含大型執行檔）
-#    請下載並放入 resources/bin/ 目錄下：
-#    - resources/bin/ffmpeg.exe  (推薦 gyan.dev essentials 版本)
-#    - resources/bin/yt-dlp.exe  (https://github.com/yt-dlp/yt-dlp/releases)
-
-# 3. 開發模式啟動
-npm run dev
-
-# 4. 打包免安裝版 (release/win-unpacked) 或安裝檔 (release/MSRP-Setup-*.exe)
-npm run build
-npm run build:setup
+### Android 手機版（JDK 17 + Android SDK）
+```powershell
+cd android
+.\gradlew.bat assembleRelease
+# 輸出位置：android/app/build/outputs/apk/release/app-release.apk
 ```
 
 ---

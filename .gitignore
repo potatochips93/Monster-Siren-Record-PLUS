@@ -3,6 +3,17 @@ node_modules/
 dist/
 release/
 
+# Android Build Outputs & Local SDK Config
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/release/
+android/local.properties
+*.keystore
+*.jks
+*.lnk
+
 # Large external binaries (bundled into Releases; download separately for local dev)
 resources/bin/
 
