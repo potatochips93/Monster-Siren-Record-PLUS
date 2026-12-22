@@ -1,0 +1,16 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+release/
+
+# Large external binaries (bundled into Releases; download separately for local dev)
+resources/bin/
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
+.env.local

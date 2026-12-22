@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>MSRP Desktop Lyrics</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      user-select: none;
+      /* Static native Windows fonts only — prevents DirectWrite variable-font stroke-crossing holes */
+      font-family: 'Segoe UI', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Microsoft YaHei UI', 'Yu Gothic UI', 'Malgun Gothic', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :root {
+      --accent: #0099db;
+      --bg-alpha: 0.65;
+    }
+
+    .shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 6px;
+      -webkit-app-region: drag;
+    }
+
+    .shell.locked {
+      -webkit-app-region: no-drag;
+    }
+
+    /* Arknights Operator SD Preview Frame: overhanging 「 top-left charcoal & 」 bottom-right accent brackets */
+    .bracket {
+      position: absolute;
+      pointer-events: none;
+      z-index: 6;
+      transition: opacity 0.18s ease;
+    }
+
+    .bracket-tl {
+      top: 0;
+      left: 0;
+      width: 58px;
+      height: 44px;
+    }
+
+    .bracket-br {
+      bottom: 0;
+      right: 0;
+      width: 58px;
+      height: 44px;
+    }
+
+    .shell.style-stroked .bracket,
+    .shell.frame-zero .bracket {
+      opacity: 0;
+    }
+
+    .shell.style-glass .bracket {
+      opacity: calc(0.28 + var(--bg-alpha) * 0.72);
+    }
+
+    /* Inner rectangular tactical panel with crisp 45° diagonal gray stripes (ZERO outer blur spillover!) */
+    .frame-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .shell.style-glass .frame-body {
+      background-color: rgba(18, 22, 30, calc(var(--bg-alpha) * 0.86));
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(205, 214, 226, calc(var(--bg-alpha) * 0.115)) 0px,
+        rgba(205, 214, 226, calc(var(--bg-alpha) * 0.115)) 3px,
+        transparent 3px,
+        transparent 9px
+      );
+      border: 1px solid rgba(255, 255, 255, calc(var(--bg-alpha) * 0.18));
+    }
+
+    .shell.style-glass.frame-zero .frame-body {
+      background-color: transparent;
+      background-image: none;
+      border-color: transparent;
+    }
+
+    .shell.style-glass.frame-zero:not(.locked):hover .frame-body {
+      background-color: rgba(18, 22, 30, 0.42);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .shell.style-glass.frame-zero:not(.locked):hover .bracket {
+      opacity: 0.65;
+    }
+
+    .shell.style-stroked .frame-body {
+      background: transparent;
+      border: 1px solid transparent;
+    }
+
+    .shell.style-stroked:not(.locked):hover .frame-body {
+      background: rgba(14, 18, 26, 0.42);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Top HUD Row: Persistent Top-Left Album / Track + Elastic Tactical Progress Rail + Timecode / Hover Actions */
+    .hud-bar {
+      position: relative;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 14px 0px 16px;
+      min-height: 26px;
+      flex-shrink: 0;
+    }
+
+    .track-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      max-width: calc(100% - 104px);
+      flex-shrink: 1;
+      font-size: 11.5px;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Fixed-width Right Slot: Timecode swaps cleanly in-place with Lock / Close buttons on hover */
+    .hud-right {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-shrink: 0;
+      min-width: 92px;
+      height: 20px;
+    }
+
+    .hud-time {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      transition: opacity 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .hud-time.is-idle {
+      opacity: 0;
+    }
+
+    .hud-time-cur {
+      color: rgba(241, 245, 249, 0.92);
+      font-weight: 600;
+    }
+
+    .hud-time-sep,
+    .hud-time-dur {
+      color: rgba(148, 163, 184, 0.7);
+      font-weight: 400;
+    }
+
+    .shell:not(.locked):hover .hud-time {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .meta-bar {
+      width: 3px;
+      height: 11px;
+      background: var(--accent, #0099db);
+      flex-shrink: 0;
+    }
+
+    .meta-album {
+      color: rgba(203, 213, 225, 0.74);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex-shrink: 2;
+    }
+
+    .meta-sep {
+      color: rgba(148, 163, 184, 0.52);
+      font-weight: 400;
+      flex-shrink: 0;
+    }
+
+    .meta-track {
+      color: rgba(248, 250, 252, 0.95);
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex-shrink: 1;
+    }
+
+    .tb-actions {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      gap: 4px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s ease;
+      -webkit-app-region: no-drag;
+      flex-shrink: 0;
+    }
+
+    .shell:not(.locked):hover .tb-actions {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mini-btn {
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(18, 22, 30, 0.88);
+      color: #e2e8f0;
+      font-size: 10.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: border-color 0.14s, background 0.14s, color 0.14s;
+    }
+    .mini-btn:hover {
+      border-color: var(--accent, #0099db);
+      background: rgba(24, 32, 46, 0.96);
+      color: #ffffff;
+    }
+
+    /* Rolling 3-line lyric stage */
+    .lyric-stage {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.9) 14%,
+        #000 28%,
+        #000 72%,
+        rgba(0, 0, 0, 0.9) 86%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.9) 14%,
+        #000 28%,
+        #000 72%,
+        rgba(0, 0, 0, 0.9) 86%,
+        transparent 100%
+      );
+    }
+
+    /* IMPORTANT: NO overflow:hidden and NO text-overflow:ellipsis on .lyric-item
+       so text-shadow never clips into a rectangular box and auto-fit scale shows 100% of every line! */
+    .lyric-item {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max-content;
+      text-align: center;
+      white-space: nowrap;
+      line-height: 1.25;
+      transform-origin: center center;
+      transition:
+        transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        color 260ms ease;
+    }
+
+    .lyric-stage.no-anim .lyric-item {
+      transition: none !important;
+    }
+
+    /* Active (center) lyric — crisp white with tight clean shadow (no smudgy rectangular fog) */
+    .lyric-item.is-active {
+      color: #ffffff;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      text-shadow:
+        0 1px 4px rgba(0, 0, 0, 0.88),
+        0 0 2px rgba(0, 0, 0, 0.82);
+    }
+
+    /* Dimmed & scaled prev/next lines */
+    .lyric-item.is-adjacent {
+      color: rgba(226, 232, 240, 0.9);
+      font-weight: 500;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.78);
+    }
+
+    .lyric-item.is-far {
+      color: rgba(226, 232, 240, 0.6);
+      font-weight: 500;
+    }
+
+    /* Clean stroked mode: tight 4-way shadow outline with zero inner stroke artifacts */
+    .shell.style-stroked .lyric-item.is-active {
+      text-shadow:
+        1px 0 2px rgba(0, 0, 0, 0.95),
+        -1px 0 2px rgba(0, 0, 0, 0.95),
+        0 1px 2px rgba(0, 0, 0, 0.95),
+        0 -1px 2px rgba(0, 0, 0, 0.95),
+        0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    .shell.style-stroked .lyric-item.is-adjacent {
+      text-shadow:
+        1px 0 2px rgba(0, 0, 0, 0.9),
+        -1px 0 2px rgba(0, 0, 0, 0.9),
+        0 1px 2px rgba(0, 0, 0, 0.9),
+        0 -1px 2px rgba(0, 0, 0, 0.9);
+    }
+  </style>
+</head>
+<body>
+  <div id="shell" class="shell style-glass">
+    <!-- Top-Left 「 Charcoal Tactical Bracket (Arknights SD Preview motif) -->
+    <svg class="bracket bracket-tl" viewBox="0 0 58 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 0H58V10H10V44H0V0Z" fill="#252932" />
+      <path d="M0.5 0.5H57.5V9.5H9.5V43.5H0.5V0.5Z" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
+    </svg>
+
+    <!-- Bottom-Right 」 Accent Cyan Tactical Bracket -->
+    <svg class="bracket bracket-br" viewBox="0 0 58 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path id="brPath" d="M58 44H0V34H48V0H58V44Z" fill="#0099db" />
+    </svg>
+
+    <div class="frame-body">
+      <div class="hud-bar">
+        <div id="trackMeta" class="track-meta">
+          <span class="meta-bar"></span>
+          <span id="metaAlbum" class="meta-album"></span>
+          <span id="metaSep" class="meta-sep" style="display:none;">/</span>
+          <span id="metaTrack" class="meta-track">MSRP</span>
+        </div>
+
+        <div class="hud-right">
+          <div id="hudTime" class="hud-time is-idle">
+            <span id="hudTimeCur" class="hud-time-cur">00:00</span>
+            <span class="hud-time-sep">/</span>
+            <span id="hudTimeDur" class="hud-time-dur">00:00</span>
+          </div>
+          <div class="tb-actions">
+            <button id="lockBtn" class="mini-btn" type="button">🔒 Lock</button>
+            <button id="closeBtn" class="mini-btn" type="button">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="stage" class="lyric-stage"></div>
+    </div>
+  </div>
+
+  <script>
+    const shellEl = document.getElementById('shell');
+    const stageEl = document.getElementById('stage');
+    const brPath = document.getElementById('brPath');
+    const metaAlbumEl = document.getElementById('metaAlbum');
+    const metaSepEl = document.getElementById('metaSep');
+    const metaTrackEl = document.getElementById('metaTrack');
+    const hudTimeEl = document.getElementById('hudTime');
+    const hudTimeCurEl = document.getElementById('hudTimeCur');
+    const hudTimeDurEl = document.getElementById('hudTimeDur');
+    const lockBtn = document.getElementById('lockBtn');
+    const closeBtn = document.getElementById('closeBtn');
+
+    function formatTimecode(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '00:00';
+      const total = Math.floor(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function applyTime(timePayload) {
+      if (!timePayload) return;
+      const cur = Number(timePayload.currentTime) || 0;
+      const dur = Number(timePayload.duration) || 0;
+      if (dur <= 0) {
+        hudTimeEl.classList.add('is-idle');
+        return;
+      }
+      hudTimeEl.classList.remove('is-idle');
+      hudTimeCurEl.textContent = formatTimecode(cur);
+      hudTimeDurEl.textContent = formatTimecode(dur);
+    }
+
+    lockBtn.addEventListener('click', () => window.desktopLyricsAPI.toggleLock());
+    closeBtn.addEventListener('click', () => window.desktopLyricsAPI.closeWindow());
+
+    // Offscreen Canvas context for sub-millisecond exact text width measurement (prevents "..." truncation at ANY fontSize!)
+    const measureCanvas = document.createElement('canvas');
+    const measureCtx = measureCanvas.getContext('2d');
+    const FONT_STACK = "'Segoe UI', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Microsoft YaHei UI', 'Yu Gothic UI', 'Malgun Gothic', system-ui, sans-serif";
+
+    function measureTextWidth(text, fontSize, weight) {
+      if (!text || !measureCtx) return 0;
+      measureCtx.font = `${weight} ${fontSize}px ${FONT_STACK}`;
+      return measureCtx.measureText(text).width;
+    }
+
+    function updateHeaderMeta(albumName, trackName) {
+      const a = (albumName || '').trim();
+      const t = (trackName || '').trim();
+      if (!t && !a) {
+        metaAlbumEl.textContent = '';
+        metaAlbumEl.style.display = 'none';
+        metaSepEl.style.display = 'none';
+        metaTrackEl.textContent = 'MSRP';
+        return;
+      }
+
+      const norm = (s) => s.toLowerCase().replace(/\s+/g, ' ').trim();
+      const na = norm(a);
+      const nt = norm(t);
+      // Single detection: album matches track name (exact or track is e.g. "Title (Instrumental)") -> show track name only
+      const isSingle = !na || !nt || na === nt || nt.startsWith(na + ' (') || nt.startsWith(na + '（');
+
+      if (isSingle) {
+        metaAlbumEl.textContent = '';
+        metaAlbumEl.style.display = 'none';
+        metaSepEl.style.display = 'none';
+        metaTrackEl.textContent = t || a;
+      } else {
+        metaAlbumEl.textContent = a;
+        metaAlbumEl.style.display = '';
+        metaSepEl.style.display = '';
+        metaTrackEl.textContent = t;
+      }
+    }
+
+    // Persistent DOM map for smooth rolling transitions keyed by line index
+    const lineNodes = new Map();
+    let lastState = null;
+    let lastTrackCid = null;
+    let lastLinesKey = '';
+    let lastActiveIdx = -999;
+
+    function computeStepY(fontSize) {
+      const stageH = stageEl.clientHeight || 120;
+      const ideal = Math.round(fontSize * 1.28);
+      const maxFit = Math.max(26, Math.floor((stageH - 12) / 2.65));
+      return Math.min(ideal, maxFit);
+    }
+
+    function applyLineStyle(el, text, diff, stepY, fontSize) {
+      el.style.fontSize = fontSize + 'px';
+      const yOffset = diff * stepY;
+      let baseScale = 1;
+      let opacity = 1;
+      let weight = 700;
+
+      if (diff === 0) {
+        el.className = 'lyric-item is-active';
+        baseScale = 1;
+        opacity = 1;
+        weight = 700;
+      } else if (Math.abs(diff) === 1) {
+        el.className = 'lyric-item is-adjacent';
+        baseScale = 0.72;
+        opacity = 0.48;
+        weight = 500;
+      } else {
+        el.className = 'lyric-item is-far';
+        baseScale = 0.60;
+        opacity = 0;
+        weight = 500;
+      }
+
+      // Dynamic width auto-fit: smoothly scales oversized lines so 100% of every lyric stays visible without "..."!
+      const availW = Math.max(200, (stageEl.clientWidth || 640) - 42);
+      const rawW = measureTextWidth(text, fontSize, weight);
+      const projectedW = rawW * baseScale;
+      const fitScale = projectedW > availW ? Math.max(0.34, availW / projectedW) : 1;
+      const finalScale = (baseScale * fitScale).toFixed(4);
+
+      el.style.transform = `translate3d(-50%, calc(-50% + ${yOffset}px), 0) scale(${finalScale})`;
+      el.style.opacity = String(opacity);
+    }
+
+    function renderRollingLyrics(state, forceInstant = false) {
+      const lines = Array.isArray(state.lines) ? state.lines : [];
+      const fontSize = Math.max(18, Math.min(44, Number(state.fontSize) || 24));
+      const stepY = computeStepY(fontSize);
+      const trackCid = state.trackCid || null;
+      const trackName = state.trackName || '';
+      const activeIdx = typeof state.activeIndex === 'number' ? state.activeIndex : -1;
+
+      if (lines.length === 0) {
+        const key = '__single__';
+        for (const [k, node] of lineNodes.entries()) {
+          if (k !== key) {
+            node.remove();
+            lineNodes.delete(k);
+          }
+        }
+        let el = lineNodes.get(key);
+        if (!el) {
+          el = document.createElement('div');
+          stageEl.appendChild(el);
+          lineNodes.set(key, el);
+        }
+        const label = trackName ? `♪ ${trackName}` : '♪ MSRP';
+        el.textContent = label;
+        applyLineStyle(el, label, 0, stepY, trackName ? fontSize : Math.min(fontSize, 20));
+        if (!trackName) el.style.opacity = '0.68';
+        lastTrackCid = trackCid;
+        lastLinesKey = '';
+        lastActiveIdx = -999;
+        return;
+      }
+
+      const linesKey = `${trackCid || ''}:${lines.length}:${lines[0] || ''}`;
+      const isTrackSwitch = trackCid !== lastTrackCid || linesKey !== lastLinesKey;
+      const isBigJump = lastActiveIdx !== -999 && Math.abs(activeIdx - lastActiveIdx) > 2;
+      const snap = forceInstant || isTrackSwitch || isBigJump;
+
+      if (isTrackSwitch) {
+        stageEl.innerHTML = '';
+        lineNodes.clear();
+      } else if (lineNodes.has('__single__')) {
+        lineNodes.get('__single__').remove();
+        lineNodes.delete('__single__');
+      }
+
+      const getTextAt = (idx) => {
+        if (idx === -1) return trackName ? `♪ ${trackName}` : '';
+        if (idx >= 0 && idx < lines.length) return lines[idx];
+        return null;
+      };
+
+      const minIdx = Math.max(-1, activeIdx - 2);
+      const maxIdx = Math.min(lines.length - 1, activeIdx + 2);
+      const keepSet = new Set();
+
+      if (snap) stageEl.classList.add('no-anim');
+
+      const newlyInserted = [];
+
+      for (let i = minIdx; i <= maxIdx; i++) {
+        const text = getTextAt(i);
+        if (text === null || (i === -1 && !text)) continue;
+        keepSet.add(i);
+
+        let el = lineNodes.get(i);
+        if (!el) {
+          el = document.createElement('div');
+          el.textContent = text;
+          stageEl.appendChild(el);
+          lineNodes.set(i, el);
+
+          if (!snap) {
+            const enterDiff = i > activeIdx ? 2 : -2;
+            el.style.transition = 'none';
+            applyLineStyle(el, text, enterDiff, stepY, fontSize);
+            newlyInserted.push({ el, text, targetDiff: i - activeIdx });
+          } else {
+            applyLineStyle(el, text, i - activeIdx, stepY, fontSize);
+          }
+        } else {
+          if (el.textContent !== text) el.textContent = text;
+          applyLineStyle(el, text, i - activeIdx, stepY, fontSize);
+        }
+      }
+
+      for (const [k, node] of lineNodes.entries()) {
+        if (typeof k === 'number' && !keepSet.has(k)) {
+          const exitDiff = k < activeIdx ? -2 : 2;
+          applyLineStyle(node, node.textContent || '', exitDiff, stepY, fontSize);
+          if (snap) {
+            node.remove();
+            lineNodes.delete(k);
+          } else {
+            const staleKey = k;
+            setTimeout(() => {
+              if (lineNodes.get(staleKey) === node && Math.abs(staleKey - lastActiveIdx) > 2) {
+                node.remove();
+                lineNodes.delete(staleKey);
+              }
+            }, 400);
+          }
+        }
+      }
+
+      if (newlyInserted.length > 0) {
+        void stageEl.offsetWidth;
+        for (const item of newlyInserted) {
+          item.el.style.transition = '';
+          applyLineStyle(item.el, item.text, item.targetDiff, stepY, fontSize);
+        }
+      }
+
+      if (snap) {
+        void stageEl.offsetWidth;
+        stageEl.classList.remove('no-anim');
+      }
+
+      lastTrackCid = trackCid;
+      lastLinesKey = linesKey;
+      lastActiveIdx = activeIdx;
+    }
+
+    function applyState(state, forceInstant = false) {
+      if (!state) return;
+      lastState = state;
+
+      if (state.accentColor) {
+        document.documentElement.style.setProperty('--accent', state.accentColor);
+        brPath.setAttribute('fill', state.accentColor);
+      }
+
+      const opacityPct = Math.max(0, Math.min(100, typeof state.opacity === 'number' ? state.opacity : 65));
+      document.documentElement.style.setProperty('--bg-alpha', String(opacityPct / 100));
+
+      shellEl.classList.toggle('locked', Boolean(state.locked));
+      shellEl.classList.toggle('style-glass', state.style !== 'stroked');
+      shellEl.classList.toggle('style-stroked', state.style === 'stroked');
+      shellEl.classList.toggle('frame-zero', state.style !== 'stroked' && opacityPct === 0);
+
+      updateHeaderMeta(state.albumName, state.trackName);
+      if (typeof state.duration === 'number') {
+        applyTime({ currentTime: state.currentTime || 0, duration: state.duration });
+      }
+      if (state.lockLabel) lockBtn.textContent = '🔒 ' + state.lockLabel;
+
+      renderRollingLyrics(state, forceInstant);
+    }
+
+    window.desktopLyricsAPI.onState((state) => applyState(state, false));
+    window.desktopLyricsAPI.onTime((payload) => applyTime(payload));
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => {
+        if (lastState) renderRollingLyrics(lastState, true);
+      });
+      ro.observe(stageEl);
+    }
+  </script>
+</body>
+</html>
